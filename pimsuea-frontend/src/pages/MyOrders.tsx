@@ -2,7 +2,6 @@ import { OrderTimeline } from "@/components/orders/OrderTimeline";
 import { TrackingLinks } from "@/components/orders/TrackingLinks";
 import { useReorder } from "@/hooks/useReorder";
 import { Badge } from "@/components/ui/badge";
-import { ProfileNudgeCard } from "@/components/profile/ProfileNudgeCard";
 import { Package, Loader2, Eye, MapPin, CreditCard, ShoppingBag, Copy, Check, MessageCircle, RotateCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -143,7 +142,6 @@ export default function MyOrders() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <ProfileNudgeCard />
       <h1 className="text-3xl font-bold mb-8 flex items-center">
         <Package className="mr-3" /> {o.historyTitle}
       </h1>

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import shutil
+import sys
 import threading
 import time
 from pathlib import Path
@@ -17,6 +18,12 @@ from flask import (
 
 from . import annotate_service, orders as orders_svc, products as products_svc
 from .analytics.routes import bp as analytics_bp
+from .print_queue_routes import bp as print_queue_bp
+
+_TOOLS_DIR = Path(__file__).resolve().parent.parent
+if str(_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_DIR))
+from tip_annotate_blueprint import bp as tip_annotate_bp  # noqa: E402
 from .config import (
     BACKEND_ENV,
     COLOR_CATEGORIES,
@@ -41,6 +48,8 @@ app = Flask(
 )
 app.secret_key = "pimsuea-local-ops-dev-only"
 app.register_blueprint(analytics_bp)
+app.register_blueprint(print_queue_bp)
+app.register_blueprint(tip_annotate_bp, url_prefix="/print-tools")
 
 _print_sessions: dict[str, dict] = {}
 _print_lock = threading.Lock()
@@ -270,7 +279,7 @@ def order_detail(order_id: str):
                     order_id,
                     item_id,
                     show_tag=request.form.get("show_tag") == "on",
-                    text_color=request.form.get("text_color", "black"),
+                    text_color=request.form.get("text_color", "auto"),
                 )
                 _cleanup_sessions()
                 with _print_lock:

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { OrderTimeline } from "@/components/orders/OrderTimeline";
 import { DeliveryEstimate } from "@/components/checkout/DeliveryEstimate";
 import { clearCheckoutSession } from "@/lib/checkoutSession";
-import { ProfileNudgeCard } from "@/components/profile/ProfileNudgeCard";
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Loader2, AlertCircle, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -141,8 +140,6 @@ export default function CheckoutSuccess() {
           <DeliveryEstimate />
         </div>
       )}
-
-      <ProfileNudgeCard />
 
       <div className="grid gap-2 sm:grid-cols-2">
         <Link to="/orders">

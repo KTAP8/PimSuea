@@ -16,12 +16,17 @@ from . import orders as orders_svc
 from . import r2 as r2mod
 
 
+def label_color_for(shirt_color_name: str) -> str:
+    """Annotation label colour: black on white shirts, red on any other colour (readable on the mockup)."""
+    return "black" if (shirt_color_name or "").strip().lower() == "white" else "red"
+
+
 def prepare_order_item_print(
     order_id: str,
     item_id: str,
     *,
     show_tag: bool = False,
-    text_color: str = "black",
+    text_color: str = "auto",
 ) -> dict:
     """Download print files + mockups from R2/URLs, run Tip annotate, return output paths."""
     import sys
@@ -34,6 +39,9 @@ def prepare_order_item_print(
     item = next((i for i in items if i["id"] == item_id), None)
     if not item:
         raise ValueError("Order item not found")
+
+    if text_color not in ("black", "red"):
+        text_color = label_color_for(orders_svc.color_names().get(item.get("color"), item.get("color") or ""))
 
     design = item.get("user_design") or {}
     product_id = design.get("base_product_id")
@@ -98,11 +106,23 @@ def prepare_order_item_print(
                         "preview": preview,
                     })
 
+        # Raw 300 DPI print files (as downloaded from R2) — what the printer actually prints.
+        for entry in sides:
+            raw = Path(entry["input"])
+            if raw.exists():
+                files.append({
+                    "name": raw.name,
+                    "label": f"{entry['side'].title()} print (300 DPI)",
+                    "path": str(raw),
+                    "preview": False,
+                })
+
         if batch.get("combined"):
             comb = Path(batch["combined"])
             dest = work_dir / "combined.png"
             if comb.exists():
-                shutil.copy2(comb, dest)
+                if comb.resolve() != dest.resolve():
+                    shutil.copy2(comb, dest)
                 files.append({
                     "name": "combined.png",
                     "label": "Combined",
@@ -115,7 +135,7 @@ def prepare_order_item_print(
             "session_id": session_id,
             "work_dir": str(work_dir),
             "files": files,
-            "measurements": [s.get("measurements") for s in batch["sides"]],
+            "measurements": [{"side": s["side"], **(s.get("measurements") or {})} for s in batch["sides"]],
             "sides_processed": [s["side"] for s in sides],
         }
     except Exception:

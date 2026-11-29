@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Print queue — PimSuea Ops{% endblock %}
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap">
+    <div>
+      <h2>Print queue</h2>
+      <p class="muted" style="margin:0">
+        {% if is_paid_queue %}Paid orders not sent yet (<span class="mono">paid_processing</span>), oldest first.
+        {% else %}Read-only view of <span class="mono">{{ status }}</span> orders (status changes are disabled here).{% endif %}
+        Export = raw 300 DPI print, annotated sheet, mockup and CMYK TIFF per side + packing slips + manifest.csv.
+      </p>
+    </div>
+    <form method="get">
+      <label>Status</label>
+      <select name="status" onchange="this.form.submit()">
+        {% for st in order_statuses %}<option value="{{ st }}" {% if st == status %}selected{% endif %}>{{ st }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+{% if job %}
+<div class="card" id="job" data-job="{{ job.id }}" data-status-url="{{ url_for('print_queue.status', job_id=job.id) }}"
+     data-download-url="{{ url_for('print_queue.download', job_id=job.id) }}">
+  <h2 style="margin-top:0">Export</h2>
+  <p id="job-line" class="muted">Starting…</p>
+  <div style="background:#e8eef0;border-radius:999px;height:10px;overflow:hidden">
+    <div id="job-bar" style="background:var(--accent);height:100%;width:0%;transition:width .3s"></div>
+  </div>
+  <p id="job-done" style="display:none;margin-top:1rem">
+    <a id="job-download" class="btn" href="#">Download ZIP</a>
+    <span id="job-marked" class="muted"></span>
+  </p>
+  <ul id="job-errors" style="color:var(--err);margin:.75rem 0 0;padding-left:1.2rem"></ul>
+</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('print_queue.export') }}">
+  <input type="hidden" name="status" value="{{ status }}" />
+  {% for o in orders %}
+  <div class="card">
+    <label style="display:flex;gap:.6rem;align-items:center;margin:0 0 .6rem;font-weight:600;color:var(--text)">
+      <input type="checkbox" name="order_ids" value="{{ o.id }}" checked />
+      <span class="mono">{{ o.id[:8] }}</span>
+      <span>· {{ o.email or 'customer' }}</span>
+      <span class="muted" style="font-weight:400">· paid {{ o.paid }} · {{ o.shirts }} shirts · ฿{{ o.total_amount }}</span>
+      <a class="btn small secondary" style="margin-left:auto" href="{{ url_for('order_detail', order_id=o.id) }}">Open order</a>
+    </label>
+    <table>
+      <thead><tr><th></th><th>Design</th><th>Colour</th><th>Size × qty</th><th>Sides</th><th>Notes</th></tr></thead>
+      <tbody>
+        {% for line in o.lines %}
+        <tr>
+          <td>{% if line.preview %}<img class="thumb" src="{{ line.preview }}" alt="" style="width:48px;height:48px;object-fit:contain" />{% endif %}</td>
+          <td>{{ line.design_name }}</td>
+          <td>{{ line.color }}</td>
+          <td>{{ line.size }} × {{ line.qty }}</td>
+          <td>{{ line.sides | join(', ') or '—' }}</td>
+          <td>
+            {% if line.missing_print %}<span class="badge inactive">⚠ missing print file</span>{% endif %}
+            {% if line.is_gift %}<span class="badge">🎁 gift{% if line.gift_recipient %} → {{ line.gift_recipient }}{% endif %}</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card"><p class="muted" style="margin:0">
+    {% if is_paid_queue %}No paid orders waiting to be printed. 🎉{% else %}No {{ status }} orders.{% endif %}
+  </p></div>
+  {% endfor %}
+
+  {% if orders %}
+  <div class="card" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+    <button type="submit" class="btn" {% if job and not job.finished %}disabled{% endif %}>Export selected</button>
+    {% if is_paid_queue %}
+    <label style="display:flex;gap:.5rem;align-items:center;margin:0;color:var(--text)">
+      <input type="checkbox" name="mark_printing" />
+      Mark fully exported orders as <span class="mono">printing</span>
+    </label>
+    {% endif %}
+  </div>
+  {% endif %}
+</form>
+
+{% if job %}
+<script>
+(() => {
+  const box = document.getElementById('job');
+  const line = document.getElementById('job-line');
+  const bar = document.getElementById('job-bar');
+  const errs = document.getElementById('job-errors');
+  const poll = async () => {
+    const r = await fetch(box.dataset.statusUrl, { cache: 'no-store' });
+    if (!r.ok) { line.textContent = 'Export expired.'; return; }
+    const j = await r.json();
+    const pct = j.total ? Math.round((j.done / j.total) * 100) : 0;
+    bar.style.width = (j.finished ? 100 : pct) + '%';
+    line.textContent = j.finished ? `Done — ${j.done}/${j.total} lines` : `Exporting ${j.done}/${j.total} · ${j.current || ''}`;
+    errs.innerHTML = '';
+    (j.errors || []).forEach((e) => { const li = document.createElement('li'); li.textContent = e; errs.appendChild(li); });
+    if (j.finished) {
+      if (j.zip_name) {
+        document.getElementById('job-done').style.display = 'block';
+        document.getElementById('job-download').href = box.dataset.downloadUrl;
+        document.getElementById('job-download').textContent = `Download ${j.zip_name}`;
+        document.getElementById('job-marked').textContent = j.marked.length ? ` · ${j.marked.length} order(s) moved to printing` : '';
+      }
+      return;
+    }
+    setTimeout(poll, 1500);
+  };
+  poll();
+})();
+</script>
+{% endif %}
+{% endblock %}

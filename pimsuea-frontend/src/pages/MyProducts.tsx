@@ -1,7 +1,6 @@
 import { Edit2, Trash2, Plus, Loader2, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { Copy as CopyIcon } from "lucide-react";
-import { ProfileNudgeCard } from "@/components/profile/ProfileNudgeCard";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -78,7 +77,6 @@ export default function MyProducts() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <ProfileNudgeCard />
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 gap-4">
         <div>
           <h1 className="text-4xl font-black tracking-tight text-gray-900">{o.myDesignsTitle}</h1>

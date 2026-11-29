@@ -75,7 +75,7 @@
         </tr>
       </thead>
       <tbody>
-        {% for item in group.items %}
+        {% for item in group['items'] %}
         {% set design = item.user_design or {} %}
         <tr>
           <td>

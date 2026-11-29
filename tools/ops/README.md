@@ -40,6 +40,13 @@ Or use **Migrate to R2** on each product in the ops UI (`/products/<id>`).
 - **Products** — list, clone, edit metadata, gallery, templates (canvas + mockup), shirt pricing, print methods
 - **R2 assets** — upload catalog images to `design-assets/catalog/{productId}/`; migrate Supabase template URLs to R2
 - **Orders** — list/filter, update status + tracking, prepare print files from R2 using product mockup config + Tip annotate pipeline
+- **Print queue** (`/print-queue`) — every `paid_processing` order (paid, not sent yet), oldest first. **Export selected** builds one ZIP:
+  per line and side the raw 300 DPI print, annotated measurement sheet, mockup and CMYK TIFF; a packing slip per order; and `manifest.csv`
+  (order, customer, design, colour, size, qty, gift recipient, print tier, width/height in inches, status). Optional
+  “Mark fully exported orders as printing” (off by default; orders with any failed line are never moved).
+  `?status=<other>` shows other statuses read-only (no status changes) — handy for re-exports.
+- **Print tools** (`/print-tools`) — the Tip annotate UI (upload print PNGs, catalog or local mockups → annotated, mockup, CMYK).
+  Same code as the standalone `python tip_annotate_web.py` (port 5053), via `tools/tip_annotate_blueprint.py`.
 
 Bind address defaults to `127.0.0.1` (override with `OPS_HOST` / `OPS_PORT` in `.env`).
 

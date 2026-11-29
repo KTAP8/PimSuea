@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { ProfileNudgeCard } from "@/components/profile/ProfileNudgeCard";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight,
@@ -139,7 +138,6 @@ export default function Dashboard() {
       </div>
 
       {/* Personalized user summary */}
-      <ProfileNudgeCard />
       <UserGreeting stats={stats} />
 
       <div className="container mx-auto px-4 space-y-16 mt-10">

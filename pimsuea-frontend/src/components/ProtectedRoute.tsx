@@ -2,6 +2,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { withNext } from "@/lib/nextPath";
+import { useOnboardingGate } from "@/hooks/useOnboardingGate";
 
 /**
  * Account-only pages (orders, saved designs, checkout, settings).
@@ -11,6 +12,7 @@ import { withNext } from "@/lib/nextPath";
 export function ProtectedRoute() {
   const { user, isGuest, loading, profile, profileLoading } = useAuth();
   const location = useLocation();
+  const onboardingUrl = useOnboardingGate();
 
   const awaitingInitialProfile = Boolean(user && !isGuest && profileLoading && !profile);
   if (loading || awaitingInitialProfile) {
@@ -24,6 +26,9 @@ export function ProtectedRoute() {
   if (!user || isGuest) {
     return <Navigate to={withNext('/register', location.pathname + location.search)} replace />;
   }
+
+  // New accounts answer the two onboarding questions once, then return here.
+  if (onboardingUrl) return <Navigate to={onboardingUrl} replace />;
 
   return <Outlet />;
 }

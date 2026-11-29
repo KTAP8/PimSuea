@@ -19,6 +19,6 @@ export function nextFromLocation(search: string, fallback = DEFAULT_NEXT): strin
   return safeNextPath(new URLSearchParams(search).get('next'), fallback);
 }
 
-export function withNext(authPath: '/login' | '/register', next: string): string {
+export function withNext(authPath: '/login' | '/register' | '/onboarding', next: string): string {
   return `${authPath}?next=${encodeURIComponent(next)}`;
 }

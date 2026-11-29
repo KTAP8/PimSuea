@@ -126,3 +126,22 @@ def get_profile_email(user_id: str | None) -> str | None:
     if not row:
         return None
     return row.get("email") or row.get("full_name")
+
+
+def color_names() -> dict[str, str]:
+    """colour id → display name (order_items.color stores the id)."""
+    rows = get_db().table("colors").select("id, name").execute().data or []
+    return {r["id"]: r["name"] for r in rows}
+
+
+def first_preview_url(raw: str | None) -> str | None:
+    """user_designs.preview_image_url is a JSON map {color_id: url}; return the first URL."""
+    if not raw:
+        return None
+    try:
+        parsed = json.loads(raw)
+        if isinstance(parsed, dict):
+            return next(iter(parsed.values()), None)
+    except (json.JSONDecodeError, TypeError):
+        pass
+    return raw
