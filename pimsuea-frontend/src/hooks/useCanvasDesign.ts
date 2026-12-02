@@ -283,12 +283,17 @@ export function useCanvasDesign() {
                     setDesignId(designIdParam);
                     if (design.design_name) setDesignName(design.design_name);
                     if (design.printing_type) setPrintingType(design.printing_type);
-                    if (Array.isArray(design.available_colors) && design.available_colors.length > 0) {
-                        setActiveColorIds(new Set(design.available_colors));
+                    // Drop saved colors the product no longer offers (e.g. discontinued colors)
+                    const offeredColorIds = new Set(data.map(t => t.color?.id).filter(Boolean));
+                    const savedColorIds: string[] = Array.isArray(design.available_colors)
+                        ? design.available_colors.filter((id: string) => offeredColorIds.has(id))
+                        : [];
+                    if (savedColorIds.length > 0) {
+                        setActiveColorIds(new Set(savedColorIds));
                     }
                     // Load price from stored print_dimensions if available
                     if (design.print_dimensions && design.printing_type) {
-                        const colorId = design.available_colors?.[0] ?? defaultTemplate?.color?.id;
+                        const colorId = savedColorIds[0] ?? defaultTemplate?.color?.id;
                         const productId = defaultTemplate?.product_id;
                         if (colorId && productId) {
                             const dims = Object.fromEntries(
@@ -304,7 +309,7 @@ export function useCanvasDesign() {
                         version: canvasData?.version,
                         stageScaleFactor: canvasData?.stageScaleFactor,
                     };
-                    const firstColorId = design.available_colors?.[0] ?? null;
+                    const firstColorId = savedColorIds[0] ?? null;
                     if (canvasData?.renderer === 'konva') {
                         shouldResetHistoryAfterRestore.current = true;
                         if (canvasData.sides) {
