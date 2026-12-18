@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { getProductName } from "@/lib/productName";
+import { sizeGuideMeasureLabel } from "@/translations/app/catalog";
 
 export default function ProductDetails() {
   const { lang, t } = useLanguage();
@@ -305,8 +306,12 @@ export default function ProductDetails() {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-gray-50 border-b-2 border-gray-200">
-                          <th className="p-4 font-bold text-gray-700 uppercase">Size</th>
-                          {measureKeys.map(k => <th key={k} className="p-4 font-bold text-gray-700">{k} ({cat.inches})</th>)}
+                          <th className="p-4 font-bold text-gray-700 uppercase">{cat.sizeColumn}</th>
+                          {measureKeys.map((k) => (
+                            <th key={k} className="p-4 font-bold text-gray-700">
+                              {sizeGuideMeasureLabel(k, cat)} ({cat.inches})
+                            </th>
+                          ))}
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
@@ -325,7 +330,7 @@ export default function ProductDetails() {
                  <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="bg-gray-50 border-b-2 border-gray-200">
-                            <th className="p-4 font-bold text-gray-700 uppercase">Size</th>
+                            <th className="p-4 font-bold text-gray-700 uppercase">{cat.sizeColumn}</th>
                             <th className="p-4 font-bold text-gray-700">{cat.chest} ({cat.inches})</th>
                             <th className="p-4 font-bold text-gray-700">{cat.length} ({cat.inches})</th>
                         </tr>

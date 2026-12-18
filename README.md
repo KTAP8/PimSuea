@@ -23,7 +23,7 @@ Custom print-on-demand platform for Thailand. Customers browse a product catalog
 PimSuea/
 ├── pimsuea-frontend/   # React SPA (Vite)
 ├── backend/            # Express API (mounted at /api)
-├── tools/              # Offline print-prep scripts (Python)
+├── tools/              # Local ops console + offline print-prep (Python)
 └── README.md
 ```
 
@@ -209,15 +209,77 @@ Set the public URLs in backend `R2_PUBLIC_URL_*` variables. Upload credentials g
 | `backend/`          | `npm run dev`     | API with nodemon                 |
 | `backend/`          | `npm start`       | API (production)                 |
 
-## Print production tools
+## Operator tools (local Python)
 
-Offline Python scripts in [`tools/`](tools/) support the print workflow:
+The [`tools/`](tools/) folder is for **you on your machine** — catalog edits, orders, print prep, analytics snapshots. It is **not** deployed with the web app. It reads the same Supabase and R2 credentials as the Node API.
 
-- [`tools/annotate_print.py`](tools/annotate_print.py) — overlay designs on mockups with inch measurements
-- [`tools/rgb_to_cmyk.py`](tools/rgb_to_cmyk.py) — convert RGB PNGs to CMYK TIFF for suppliers
-- [`tools/README_tip_annotate.md`](tools/README_tip_annotate.md) — usage notes
+### Setup (once per machine)
 
-These are run locally by operators; they are not part of the web deploy.
+```bash
+cd tools
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements-annotate.txt
+```
+
+**Environment:** copy values from [`backend/.env`](backend/.env) (required: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, Cloudflare R2 vars). Optional overrides or analytics keys go in `tools/.env` (see [`tools/ops/README.md`](tools/ops/README.md)).
+
+Activate the venv in every new terminal before running tools:
+
+```bash
+cd tools && source .venv/bin/activate
+```
+
+### PimSuea Ops console (main UI)
+
+Catalog, orders, print queue, Tip annotate, and growth analytics:
+
+```bash
+cd tools
+source .venv/bin/activate
+python -m ops.app
+```
+
+Open **http://127.0.0.1:5051** (change with `OPS_HOST` / `OPS_PORT` in `tools/.env`).
+
+If credentials are missing, the app shows **/setup** with what to fix instead of crashing.
+
+| URL | Purpose |
+| --- | --- |
+| `/` | Dashboard / navigation |
+| `/products` | Blanks, pricing, gallery, migrate assets to R2 |
+| `/orders` | Status, tracking, per-order print prep |
+| `/print-queue` | Batch export ZIP for `paid_processing` orders |
+| `/print-tools` | Tip annotate UI (upload PNGs → mockup + CMYK) |
+| `/analytics` | Daily growth snapshot (Supabase + optional PostHog/Meta) |
+
+More detail: [`tools/ops/README.md`](tools/ops/README.md).
+
+**Refresh analytics snapshot (CLI):**
+
+```bash
+cd tools && source .venv/bin/activate
+python -m ops.analytics.snapshot          # pull now
+python -m ops.analytics.snapshot --if-due # skip if already fresh today
+```
+
+**Daily auto-pull (macOS):** `bash tools/ops/analytics/install_schedule.sh` (launchd after 17:00 Bangkok).
+
+### Other CLI / one-off scripts
+
+Run from repo root or `tools/` with the same venv activated:
+
+| Command | Purpose |
+| --- | --- |
+| `python tools/tip_annotate_web.py` | Standalone Tip annotate only → http://127.0.0.1:5053 |
+| `python tools/annotate_print.py` | CLI PimSuea annotate pipeline |
+| `python tools/rgb_to_cmyk.py` | RGB PNG → CMYK TIFF |
+| `python -m ops.migrate_all_to_r2 --dry-run` | Preview Supabase Storage → R2 URL rewrites |
+| `python -m ops.migrate_all_to_r2` | Run migration for all products |
+| `python tools/setup_longsleeve_product.py` | One-shot product + R2 upload (needs local assets) |
+| `python tools/generate_longsleeve_gallery.py` | Regenerate catalog hero WebP from source PNG |
+
+Tip annotate behaviour and troubleshooting: [`tools/README_tip_annotate.md`](tools/README_tip_annotate.md).
 
 ## Architecture notes
 

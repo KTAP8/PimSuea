@@ -33,8 +33,10 @@ const th = {
   noSizeGuide: 'ไม่มีข้อมูลตารางไซส์',
   noCareInstructions: 'ไม่มีข้อมูลการดูแลรักษา',
   inches: 'นิ้ว',
+  sizeColumn: 'ไซส์',
   chest: 'อก',
   length: 'ยาว',
+  sleeve: 'แขนเสื้อ',
   estimatorTitle: 'เครื่องมือประเมินราคาเบื้องต้น',
   estimatorSubtitle: 'ช่วยคุณวางแผนงบประมาณ',
   quantityLabel: 'จำนวนที่ต้องการ (ชิ้น)',
@@ -92,8 +94,10 @@ const en: typeof th = {
   noSizeGuide: 'No size chart available',
   noCareInstructions: 'No care instructions',
   inches: 'in',
+  sizeColumn: 'Size',
   chest: 'Chest',
   length: 'Length',
+  sleeve: 'Sleeve',
   estimatorTitle: 'Quick price estimator',
   estimatorSubtitle: 'Plan your budget',
   quantityLabel: 'Quantity (pcs)',
@@ -119,3 +123,22 @@ const en: typeof th = {
 };
 
 export const catalogTranslations: Record<Language, typeof th> = { th, en };
+
+const MEASURE_KEY_ALIASES: Record<string, keyof typeof th> = {
+  อก: 'chest',
+  Chest: 'chest',
+  chest: 'chest',
+  ยาว: 'length',
+  Length: 'length',
+  length: 'length',
+  แขนเสื้อ: 'sleeve',
+  Sleeve: 'sleeve',
+  sleeve: 'sleeve',
+};
+
+/** Map size_guide JSON keys (often Thai) to localized column headers. */
+export function sizeGuideMeasureLabel(key: string, cat: typeof th): string {
+  const field = MEASURE_KEY_ALIASES[key];
+  if (field) return cat[field];
+  return key;
+}
