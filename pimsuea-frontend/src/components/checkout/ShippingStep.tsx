@@ -41,7 +41,7 @@ export function ShippingStep({ ck }: { ck: Checkout }) {
         <AddressField id="ship-name" label={c.recipientName} required value={s.fullName} error={e.fullName}
           onChange={(v) => change('fullName', v)} onBlur={() => blur('fullName')} autoComplete="name" />
         <AddressField id="ship-phone" label={c.recipientPhone} required value={s.phone} error={e.phone}
-          onChange={(v) => change('phone', v)} onBlur={() => blur('phone')} inputMode="tel" autoComplete="tel" placeholder="0812345678" />
+          onChange={(v) => change('phone', v)} onBlur={() => blur('phone')} thaiPhone />
         <AddressField id="ship-line1" label={c.recipientAddress} required value={s.addressLine1} error={e.addressLine1}
           onChange={(v) => change('addressLine1', v)} onBlur={() => blur('addressLine1')} autoComplete="address-line1" />
         <AddressField id="ship-line2" label={o.addressLine2} value={s.addressLine2} placeholder={o.addressLine2Placeholder}

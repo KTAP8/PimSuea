@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useId } from 'react';
 import { Gift, ChevronDown, ChevronUp, MapPin, MessageSquareText, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,7 @@ import {
   type AddressField,
   REQUIRED_ADDRESS_FIELDS,
 } from '@/lib/addressValidation';
+import { ThaiPhoneInput } from '@/components/ui/ThaiPhoneInput';
 import { useLanguage } from '@/i18n/LanguageContext';
 
 interface Props {
@@ -42,6 +43,7 @@ export function GiftServiceLineOption({
 }: Props) {
   const { t } = useLanguage();
   const c = t.checkout;
+  const phoneId = useId();
   const displayAddonName = addonName ?? c.giftServiceDefaultName;
   const [expanded, setExpanded] = useState(enabled);
   const [touchedFields, setTouchedFields] = useState<Set<AddressField>>(new Set());
@@ -230,13 +232,12 @@ export function GiftServiceLineOption({
                     <Label className="text-xs font-bold text-foreground/80 mb-1 block">
                       {c.recipientPhone} <span className="text-red-500">*</span>
                     </Label>
-                    <Input
+                    <ThaiPhoneInput
+                      id={phoneId}
                       value={recipient?.phone ?? ''}
                       onChange={(e) => updateRecipient('phone', e.target.value)}
                       onBlur={() => handleBlur('phone')}
-                      placeholder="08X-XXX-XXXX"
                       className={`h-10 text-sm rounded-xl ${fieldClass('phone')}`}
-                      inputMode="tel"
                     />
                     {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
                   </div>

@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { getPreviewDisplayUrl } from "@/lib/previews";
 import { Input } from "@/components/ui/input";
+import { ThaiPhoneInput } from "@/components/ui/ThaiPhoneInput";
 import { Label } from "@/components/ui/label";
 import { useOrderAddressEdit, type OrderNotification } from "@/hooks/useOrderAddressEdit";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
@@ -337,7 +338,7 @@ export default function MyOrders() {
                                      </div>
                                      <div className="grid grid-cols-1 gap-2">
                                          <Label>{o.phone}</Label>
-                                         <Input value={editForm.phone} onChange={e => setEditForm({...editForm, phone: e.target.value})} />
+                                         <ThaiPhoneInput id="edit-phone" value={editForm.phone} onChange={e => setEditForm({...editForm, phone: e.target.value})} />
                                      </div>
                                       <div className="grid grid-cols-1 gap-2">
                                          <Label>{o.address}</Label>

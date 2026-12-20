@@ -23,12 +23,12 @@ export function filterAddressInput(field: keyof GiftRecipientInfo, value: string
 
 const MESSAGES = {
   th: {
-    fullName: 'กรุณากรอกชื่อ-นามสกุล', phoneRequired: 'กรุณากรอกเบอร์โทรศัพท์', phoneInvalid: 'กรุณาใช้เบอร์โทรศัพท์ไทย (เช่น 0812345678)',
+    fullName: 'กรุณากรอกชื่อ-นามสกุล', phoneRequired: 'กรุณากรอกเบอร์โทรศัพท์', phoneInvalid: 'ใช้ได้เฉพาะเบอร์ไทยเท่านั้น (เช่น 81 234 5678)',
     province: 'กรุณากรอกจังหวัด', district: 'กรุณากรอกเขต/อำเภอ', postalRequired: 'กรุณากรอกรหัสไปรษณีย์',
     postalInvalid: 'รหัสไปรษณีย์ต้องเป็นตัวเลข 5 หลัก', addressLine1: 'กรุณากรอกที่อยู่',
   },
   en: {
-    fullName: 'Enter the recipient’s full name', phoneRequired: 'Enter a phone number', phoneInvalid: 'Use a Thai phone number, e.g. 0812345678',
+    fullName: 'Enter the recipient’s full name', phoneRequired: 'Enter a phone number', phoneInvalid: 'Thai numbers only, e.g. 81 234 5678',
     province: 'Choose a province', district: 'Choose a district', postalRequired: 'Enter the postal code',
     postalInvalid: 'Postal code must be 5 digits', addressLine1: 'Enter the street address',
   },
