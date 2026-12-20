@@ -33,6 +33,7 @@ const en = {
   // Delivery estimate
   arrives: 'Arrives {from} – {to}',
   arrivesNote: 'Printed in Bangkok · ships nationwide',
+  arrivesNotePause: 'Includes year-end closure; production resumes 4 Jan, then 5–14 days nationwide',
   deliveryFee: 'Delivery',
   free: 'Free',
   // Checkout
@@ -94,6 +95,7 @@ const th: typeof en = {
   quantity: 'จำนวน',
   arrives: 'ได้รับประมาณ {from} – {to}',
   arrivesNote: 'พิมพ์ที่กรุงเทพฯ · ส่งทั่วประเทศ',
+  arrivesNotePause: 'รวมช่วงหยุดปีใหม่ เริ่มผลิตอีกครั้ง 4 ม.ค. จากนั้น 5–14 วันทั่วประเทศ',
   deliveryFee: 'ค่าจัดส่ง',
   free: 'ฟรี',
   addressLine2: 'ที่อยู่บรรทัดที่ 2 (ไม่บังคับ)',

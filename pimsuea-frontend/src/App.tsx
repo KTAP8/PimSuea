@@ -34,6 +34,7 @@ import { AppRootRedirect } from './components/AppRootRedirect';
 import { isAppHost } from './lib/site';
 import { isHolidayPromoLive, writePromoCookie } from './lib/promoCode';
 import { useLanguage } from './i18n/LanguageContext';
+import { ProductionPauseBanner } from './components/ProductionPauseBanner';
 
 function shouldShowAppFooter(pathname: string): boolean {
   if (pathname.startsWith('/studio/')) return false;
@@ -68,9 +69,11 @@ function AppLayout() {
   }
 
   return (
-    <div className="min-h-dvh flex bg-slate-50 pl-safe pr-safe md:pl-0 md:pr-0">
-      {shouldShowSidebar && <Sidebar />}
-      <div className="flex-1 min-w-0 flex flex-col min-h-dvh">
+    <div className="min-h-dvh flex flex-col bg-slate-50 pl-safe pr-safe md:pl-0 md:pr-0">
+      <ProductionPauseBanner />
+      <div className="flex flex-1 min-h-0 min-w-0">
+        {shouldShowSidebar && <Sidebar />}
+        <div className="flex-1 min-w-0 flex flex-col min-h-dvh">
         <main className={`flex-1 min-w-0 transition-all duration-300 ${shouldShowSidebar ? 'md:ml-0' : ''}`}>
           {shouldShowSidebar && (
             <div
@@ -113,6 +116,7 @@ function AppLayout() {
         {showFooter && (
           <SiteFooter variant="app" onTermsClick={() => setTermsOpen(true)} />
         )}
+        </div>
       </div>
 
       <TermsModal open={termsOpen} onClose={() => setTermsOpen(false)} lang={lang} />

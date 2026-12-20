@@ -4,12 +4,14 @@ const { isEmailConfigured, appLink, deliver } = require('./client');
 const { ledgerAvailable, claim, release } = require('./ledger');
 const { getRecipient } = require('./recipient');
 const templates = require('./templates');
+const { fulfillmentStartDate, isProductionPaused, pauseNote } = require('../../lib/productionPause');
 
 const DELIVERY_DAYS = { min: 5, max: 14 }; // keep in sync with frontend lib/deliveryEstimate.ts
 
 function etaWindow(locale, from = new Date()) {
+  const start = fulfillmentStartDate(from);
   const fmt = new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' });
-  const add = (d) => new Date(from.getTime() + d * 86400000);
+  const add = (d) => new Date(start.getTime() + d * 86400000);
   return { from: fmt.format(add(DELIVERY_DAYS.min)), to: fmt.format(add(DELIVERY_DAYS.max)) };
 }
 
@@ -35,10 +37,12 @@ async function sendOrderConfirmation(orderId) {
     const items = (order.order_items || []).map((i) => ({
       name: i.user_design?.design_name || 'Custom shirt', size: i.size, qty: i.quantity, lineTotal: Number(i.unit_price) * i.quantity,
     }));
+    const paidAt = order.paid_at ? new Date(order.paid_at) : new Date();
     const mail = templates.orderConfirmation({
       locale: to.locale, firstName: to.firstName, orderId: order.id, items,
       total: Number(order.total_amount), delivery: Number(order.delivery_fee) || 0, discount: Number(order.discount_amount) || 0,
-      eta: etaWindow(to.locale, order.paid_at ? new Date(order.paid_at) : new Date()),
+      eta: etaWindow(to.locale, paidAt),
+      pauseNote: isProductionPaused(paidAt) ? pauseNote(to.locale) : null,
       ordersUrl: appLink('/orders', 'order_confirmation'),
     });
     await deliver({ to: to.email, ...mail });

@@ -10,6 +10,7 @@ import { studioUrl } from '@/lib/site';
 import { JsonLdScript } from '@/lib/geoSchema';
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
 import { useMarketingLang } from '@/i18n/LanguageContext';
+import { ProductionPauseBanner } from '@/components/ProductionPauseBanner';
 
 export { useMarketingLang };
 
@@ -65,6 +66,7 @@ export function MarketingAnswerLayout({
               : 'bg-background/80 backdrop-blur-xs border-b border-border/60'
           }`}
         >
+          <ProductionPauseBanner variant="marketing" />
           <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
             <LocalizedLink to="/" className="flex items-center gap-2 group">
               <img src="/logo.svg" alt="PimSuea" className="h-8 transition-transform group-hover:scale-105" />

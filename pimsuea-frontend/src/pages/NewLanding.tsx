@@ -36,6 +36,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { InspirationShowcaseSection } from "@/components/marketing/InspirationShowcase";
 import { NationwideDeliverySection } from "@/components/marketing/NationwideDeliverySection";
 import { HolidayPromoTicket } from "@/components/marketing/HolidayPromoTicket";
+import { ProductionPauseBanner } from "@/components/ProductionPauseBanner";
+import { useAnnouncementPeriod } from "@/content/productionPause";
 import { useLandingLang } from "@/i18n/LanguageContext";
 import { LanguageSwitcher } from "@/i18n/LanguageSwitcher";
 import { studioUrl } from "@/lib/site";
@@ -853,6 +855,7 @@ function GiftSpotlightSection() {
 
 export default function NewLanding() {
   const { lang, t } = useLandingLang();
+  const pauseBanner = useAnnouncementPeriod();
   const [scrolled, setScrolled] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
@@ -927,6 +930,7 @@ export default function NewLanding() {
               : "bg-transparent"
           }`}
         >
+          <ProductionPauseBanner variant="marketing" />
           <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
             <LocalizedLink to="/">
               <img src="/logo.svg" alt="PimSuea" className="h-8" />
@@ -943,7 +947,7 @@ export default function NewLanding() {
         </header>
 
         {/* ── Hero ─────────────────────────────────────────────────────── */}
-        <section className="pt-16 pb-8 md:min-h-screen md:flex md:items-center">
+        <section className={`${pauseBanner ? "pt-28" : "pt-16"} pb-8 md:min-h-screen md:flex md:items-center`}>
           <div className="max-w-5xl mx-auto px-6 py-6 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-16 items-center w-full">
             {/* Text */}
             <motion.div

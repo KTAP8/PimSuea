@@ -207,23 +207,61 @@ async function loadDbItems(orderId) {
   }));
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function describeFetchError(err) {
+  const parts = [err?.message || 'fetch failed'];
+  const cause = err?.cause;
+  if (cause) {
+    parts.push(cause.code || cause.message || String(cause));
+  }
+  return parts.filter(Boolean).join(' — ');
+}
+
+/** Telegram Bot API — retries transient network failures (common on cold Render instances). */
 async function sendMessage(text) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
-  const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text,
-      disable_web_page_preview: true,
-    }),
+  const url = `https://api.telegram.org/bot${token}/sendMessage`;
+  const body = JSON.stringify({
+    chat_id: chatId,
+    text,
+    disable_web_page_preview: true,
   });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok || body.ok === false) {
-    const detail = body.description || response.statusText || 'send failed';
-    throw new Error(detail);
+
+  const maxAttempts = 4;
+  let lastErr;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        signal: AbortSignal.timeout(30_000),
+      });
+      const parsed = await response.json().catch(() => ({}));
+      if (!response.ok || parsed.ok === false) {
+        const detail = parsed.description || response.statusText || 'send failed';
+        throw new Error(detail);
+      }
+      return;
+    } catch (err) {
+      lastErr = err;
+      const retryable = err.name === 'AbortError'
+        || err.message === 'fetch failed'
+        || err.cause?.code === 'ECONNRESET'
+        || err.cause?.code === 'ETIMEDOUT'
+        || err.cause?.code === 'ENOTFOUND';
+      if (attempt < maxAttempts && retryable) {
+        await sleep(1000 * attempt);
+        continue;
+      }
+      throw new Error(describeFetchError(err));
+    }
   }
+  throw new Error(describeFetchError(lastErr));
 }
 
 /**

@@ -89,7 +89,7 @@ ${body}${button}
 </td></tr></table></td></tr></table></body></html>`;
 }
 
-function orderConfirmation({ locale, firstName, orderId, items, total, delivery, discount, eta, ordersUrl }) {
+function orderConfirmation({ locale, firstName, orderId, items, total, delivery, discount, eta, pauseNote, ordersUrl }) {
   const t = T[locale];
   const rows = items.map((i) => `<tr><td style="padding:6px 0;font-size:14px">${esc(i.name)} <span style="color:#6b7280">· ${esc(i.size)} × ${i.qty}</span></td><td align="right" style="font-size:14px">${thb(i.lineTotal)}</td></tr>`).join('');
   const extra = [
@@ -97,11 +97,14 @@ function orderConfirmation({ locale, firstName, orderId, items, total, delivery,
     `<tr><td style="font-size:14px">${t.delivery}</td><td align="right" style="font-size:14px">${delivery > 0 ? thb(delivery) : t.free}</td></tr>`,
     `<tr><td style="padding-top:8px;border-top:1px solid #e5e7eb;font-weight:700">${t.total}</td><td align="right" style="padding-top:8px;border-top:1px solid #e5e7eb;font-weight:700">${thb(total)}</td></tr>`,
   ].join('');
+  const pauseHtml = pauseNote
+    ? `<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#92400e;background:#fffbeb;padding:12px;border-radius:8px">${esc(pauseNote)}</p>`
+    : '';
   const body = `<p style="margin:0 0 16px;font-size:15px;line-height:1.6">${esc(t.confBody)}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}${extra}</table>
-<p style="margin:16px 0 0;font-size:14px;font-weight:600">${esc(t.eta(eta.from, eta.to))}</p>`;
+<p style="margin:16px 0 0;font-size:14px;font-weight:600">${esc(t.eta(eta.from, eta.to))}</p>${pauseHtml}`;
   const html = layout({ title: t.confTitle, intro: t.hi(firstName), body, cta: { label: t.viewOrder, url: ordersUrl }, locale });
-  const text = `${t.hi(firstName)}\n\n${t.confBody}\n\n${items.map((i) => `${i.name} · ${i.size} × ${i.qty}  ${thb(i.lineTotal)}`).join('\n')}\n${t.total}: ${thb(total)}\n${t.eta(eta.from, eta.to)}\n\n${t.viewOrder}: ${ordersUrl}`;
+  const text = `${t.hi(firstName)}\n\n${t.confBody}\n\n${items.map((i) => `${i.name} · ${i.size} × ${i.qty}  ${thb(i.lineTotal)}`).join('\n')}\n${t.total}: ${thb(total)}\n${t.eta(eta.from, eta.to)}${pauseNote ? `\n\n${pauseNote}` : ''}\n\n${t.viewOrder}: ${ordersUrl}`;
   return { subject: t.confSubject(orderId), html, text };
 }
 
