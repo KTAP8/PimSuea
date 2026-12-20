@@ -1,4 +1,5 @@
 import type { GiftRecipientInfo } from '@/types/gift';
+import { normalizeThaiPhone } from '@/lib/thaiPhone';
 
 export type AddressField = keyof Pick<
   GiftRecipientInfo,
@@ -15,19 +16,19 @@ export const REQUIRED_ADDRESS_FIELDS: AddressField[] = [
 ];
 
 export function filterAddressInput(field: keyof GiftRecipientInfo, value: string): string {
-  if (field === 'phone') return value.replace(/\D/g, '');
+  if (field === 'phone') return value.replace(/[^\d+\-.() ]/g, '');
   if (field === 'postalCode') return value.replace(/\D/g, '').slice(0, 5);
   return value;
 }
 
 const MESSAGES = {
   th: {
-    fullName: 'กรุณากรอกชื่อ-นามสกุล', phoneRequired: 'กรุณากรอกเบอร์โทรศัพท์', phoneInvalid: 'เบอร์โทรศัพท์ไม่ถูกต้อง (เช่น 0812345678)',
+    fullName: 'กรุณากรอกชื่อ-นามสกุล', phoneRequired: 'กรุณากรอกเบอร์โทรศัพท์', phoneInvalid: 'กรุณาใช้เบอร์โทรศัพท์ไทย (เช่น 0812345678)',
     province: 'กรุณากรอกจังหวัด', district: 'กรุณากรอกเขต/อำเภอ', postalRequired: 'กรุณากรอกรหัสไปรษณีย์',
     postalInvalid: 'รหัสไปรษณีย์ต้องเป็นตัวเลข 5 หลัก', addressLine1: 'กรุณากรอกที่อยู่',
   },
   en: {
-    fullName: 'Enter the recipient’s full name', phoneRequired: 'Enter a phone number', phoneInvalid: 'Use a Thai mobile number, e.g. 0812345678',
+    fullName: 'Enter the recipient’s full name', phoneRequired: 'Enter a phone number', phoneInvalid: 'Use a Thai phone number, e.g. 0812345678',
     province: 'Choose a province', district: 'Choose a district', postalRequired: 'Enter the postal code',
     postalInvalid: 'Postal code must be 5 digits', addressLine1: 'Enter the street address',
   },
@@ -40,7 +41,7 @@ export function validateAddressField(field: AddressField, value: string, lang: '
       return value.trim() ? undefined : m.fullName;
     case 'phone':
       if (!value.trim()) return m.phoneRequired;
-      if (!/^0\d{8,9}$/.test(value.trim())) return m.phoneInvalid;
+      if (!normalizeThaiPhone(value)) return m.phoneInvalid;
       return undefined;
     case 'province':
       return value.trim() ? undefined : m.province;

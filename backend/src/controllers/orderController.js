@@ -1,6 +1,7 @@
 const { getAuthenticatedSupabase } = require('../config/supabaseClient');
 const { isUUID, isPositiveInt } = require('../utils/validate');
 const { formatGiftRecipientForClient } = require('../utils/gift');
+const { normalizeThaiPhone, INVALID_PHONE_MESSAGE } = require('../utils/phone');
 
 exports.getUserOrders = async (req, res) => {
   const userId = req.user.id;
@@ -167,6 +168,11 @@ exports.updateOrder = async (req, res) => {
     return res.status(400).json({ error: 'ID ไม่ถูกต้อง' });
   }
 
+  const phone = normalizeThaiPhone(shipping_address?.phone);
+  if (!phone) {
+    return res.status(400).json({ error: INVALID_PHONE_MESSAGE });
+  }
+
   const client = getAuthenticatedSupabase(req.headers.authorization);
 
   try {
@@ -192,7 +198,7 @@ exports.updateOrder = async (req, res) => {
     const { error: updateError } = await client
         .from('orders')
         .update({ 
-            shipping_address, 
+            shipping_address: { ...shipping_address, phone },
             updated_at: new Date().toISOString() 
         })
         .eq('id', id)

@@ -1,3 +1,5 @@
+const { normalizeThaiPhone, INVALID_PHONE_MESSAGE } = require('./phone');
+
 const GIFT_SERVICE_CODE = 'gift_service';
 const MAX_GIFT_MESSAGE_LENGTH = 280;
 
@@ -17,7 +19,7 @@ function normalizeGiftRecipient(raw) {
 
   return {
     full_name: fullName,
-    phone,
+    phone: normalizeThaiPhone(phone) ?? phone,
     address_line1: addressLine1,
     address_line2: addressLine2,
     province,
@@ -36,6 +38,9 @@ function validateGiftRecipient(recipient) {
   if (!recipient?.address_line1) errors.push('ที่อยู่ผู้รับ');
   if (errors.length > 0) {
     throw new Error(`กรุณากรอกข้อมูลผู้รับให้ครบ: ${errors.join(', ')}`);
+  }
+  if (!normalizeThaiPhone(recipient.phone)) {
+    throw new Error(INVALID_PHONE_MESSAGE);
   }
 }
 

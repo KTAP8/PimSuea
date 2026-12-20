@@ -12,6 +12,7 @@ const {
   validateGiftRecipient,
   validateGiftMessage,
 } = require('../utils/gift');
+const { normalizeThaiPhone, INVALID_PHONE_MESSAGE } = require('../utils/phone');
 
 class CartValidationError extends Error {
   constructor(message) {
@@ -76,6 +77,11 @@ async function validateAndPriceCart({ items, shipping, coupon_code, userId }) {
 
   if (!shipping || typeof shipping !== 'object' || Array.isArray(shipping)) {
     throw new CartValidationError('ข้อมูลที่อยู่จัดส่งไม่ครบถ้วน');
+  }
+
+  const shippingPhone = normalizeThaiPhone(shipping.phone);
+  if (!shippingPhone) {
+    throw new CartValidationError(INVALID_PHONE_MESSAGE);
   }
 
   for (const item of items) {
@@ -269,7 +275,7 @@ async function validateAndPriceCart({ items, shipping, coupon_code, userId }) {
   const legalStamp = consentStamp();
 
   return {
-    shipping,
+    shipping: { ...shipping, phone: shippingPhone },
     giftEnrichedItems,
     verifiedItemsTotal,
     addonFeesTotal,

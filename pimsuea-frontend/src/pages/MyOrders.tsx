@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { getPreviewDisplayUrl } from "@/lib/previews";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { updateOrder } from "@/services/api";
+import { useOrderAddressEdit, type OrderNotification } from "@/hooks/useOrderAddressEdit";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { CheckCircle2, AlertCircle } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -43,13 +43,12 @@ export default function MyOrders() {
   const [error, setError] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   
-  const [isEditingAddress, setIsEditingAddress] = useState(false);
-  const [editForm, setEditForm] = useState<any>({});
-  const [saving, setSaving] = useState(false);
-  
   const [copiedOrderId, setCopiedOrderId] = useState<number | null>(null);
 
-  const [notification, setNotification] = useState<{type: 'success' | 'error', title: string, message: string} | null>(null);
+  const [notification, setNotification] = useState<OrderNotification | null>(null);
+
+  const { isEditingAddress, setIsEditingAddress, editForm, setEditForm, saving, handleEditClick, handleSaveAddress } =
+    useOrderAddressEdit({ selectedOrder, setSelectedOrder, setOrders, setNotification });
 
   const dateTimeOptions: Intl.DateTimeFormatOptions = {
     year: 'numeric',
@@ -83,42 +82,6 @@ export default function MyOrders() {
     fetchOrders();
   }, [o.loadError]);
 
-  const handleEditClick = () => {
-      if (selectedOrder?.shipping_address) {
-          setEditForm(selectedOrder.shipping_address);
-          setIsEditingAddress(true);
-      }
-  };
-
-  const handleSaveAddress = async () => {
-      if (!selectedOrder) return;
-      setSaving(true);
-      setNotification(null);
-      try {
-          await updateOrder(selectedOrder.id, { shipping_address: editForm });
-          
-          const updatedOrder = { ...selectedOrder, shipping_address: editForm };
-          setSelectedOrder(updatedOrder);
-          setOrders(prev => prev.map(ord => ord.id === selectedOrder.id ? updatedOrder : ord));
-          
-          setIsEditingAddress(false);
-          setNotification({
-              type: 'success',
-              title: o.success,
-              message: o.addressSaved
-          });
-      } catch (err) {
-          console.error("Failed to update address:", err);
-          setNotification({
-              type: 'error',
-              title: common.error,
-              message: o.addressSaveFailed
-          });
-      } finally {
-          setSaving(false);
-      }
-  };
-  
   const canEditAddress = (status: string) => {
       return ['pending_payment', 'pending', 'paid_processing'].includes(status);
   };

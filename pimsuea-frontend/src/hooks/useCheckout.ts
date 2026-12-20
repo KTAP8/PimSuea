@@ -15,6 +15,7 @@ import { filterAddressInput,
   validateAddressField,
   firstAddressError,
 } from "@/lib/addressValidation";
+import { normalizeThaiPhone } from "@/lib/thaiPhone";
 import { parsePreviewUrls, resolvePreviewDisplayUrl } from "@/lib/previews";
 import { getAttribution } from "@/lib/attribution";
 import { toast } from "sonner";
@@ -682,21 +683,24 @@ export function useCheckout() {
       setLoading(true);
       setNotification(null);
       try {
+        const shipping = { ...shippingInfo, phone: normalizeThaiPhone(shippingInfo.phone) ?? shippingInfo.phone };
         const orderPayload = {
             items: cartItems.map(item => ({
                 ...item,
                 is_gift: item.is_gift ?? false,
                 gift_message: item.gift_message ?? '',
-                gift_recipient: item.is_gift ? item.gift_recipient : null,
+                gift_recipient: item.is_gift && item.gift_recipient
+                    ? { ...item.gift_recipient, phone: normalizeThaiPhone(item.gift_recipient.phone) ?? item.gift_recipient.phone }
+                    : null,
             })),
-            shipping: shippingInfo,
+            shipping,
             coupon_code: appliedCoupon?.code ?? null,
             attribution: getAttribution(),
             locale: lang,
         };
 
         const { url } = await createCheckoutSession(orderPayload);
-        void saveDefaultShipping(shippingInfo, lang);
+        void saveDefaultShipping(shipping, lang);
         trackMeta('InitiateCheckout', {
             currency: 'THB',
             value: grandTotal,
